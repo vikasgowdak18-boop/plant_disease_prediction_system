@@ -422,7 +422,9 @@ def main():
             help="Predictions below this confidence percentage will be flagged as uncertain.",
         )
 
-    init_db()
+    if not st.session_state.get("_db_initialized"):
+        init_db()
+        st.session_state["_db_initialized"] = True
     model, class_names, load_error = load_model_and_labels()
     if load_error is not None or model is None or class_names is None:
         st.error(load_error or "Unable to load model or class labels.")
@@ -587,7 +589,11 @@ def main():
 
     with tab_history:
         st.subheader("Prediction History")
-        history_rows = fetch_history(limit=200)
+        try:
+            history_rows = fetch_history(limit=200)
+        except Exception as exc:
+            st.error(f"Could not load prediction history: {exc}")
+            history_rows = []
         if not history_rows:
             st.info("No predictions logged yet. Upload a leaf image in the **Diagnose Leaf** tab to begin.")
         else:

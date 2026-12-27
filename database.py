@@ -9,13 +9,18 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
+import tempfile
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parent / "data" / "predictions.db"
 
 
 def _connect(db_path: Path = DEFAULT_DB_PATH) -> sqlite3.Connection:
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(db_path))
+    try:
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(str(db_path), timeout=10.0)
+    except OSError:
+        fallback = Path(tempfile.gettempdir()) / "plant_disease_predictions.db"
+        conn = sqlite3.connect(str(fallback), timeout=10.0)
     conn.row_factory = sqlite3.Row
     return conn
 
