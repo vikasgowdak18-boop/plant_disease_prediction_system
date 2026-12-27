@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+data/
+*.db
+.streamlit/secrets.toml
+
+artifacts/features_cache/
+reports/*.lnk
+model/classical/knn.joblib
